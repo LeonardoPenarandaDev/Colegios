@@ -13,6 +13,7 @@ class ReporteController extends Controller
     public const FORMATOS = [
         'pantalla' => 'En pantalla',
         'imprimible' => 'Imprimible',
+        'pdf' => 'PDF',
         'csv' => 'CSV / Excel',
     ];
 

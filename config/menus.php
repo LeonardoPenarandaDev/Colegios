@@ -67,6 +67,7 @@ $administracion = [
             ['label' => 'Boletines', 'children' => [
                 ['label' => 'Preinforme', 'href' => '/academico/calificaciones/boletines/preinforme'],
                 ['label' => 'Habilitar', 'href' => '/academico/calificaciones/periodos'],
+                ['label' => 'Comportamiento y observaciones', 'href' => '/academico/calificaciones/boletines/observaciones'],
                 ['label' => 'Generar boletines', 'href' => '/academico/calificaciones/boletines/generar'],
                 ['label' => 'Consolidados', 'href' => '/academico/calificaciones/consolidados'],
             ]],
@@ -362,6 +363,7 @@ $docente = [
             ['label' => 'Consultar/registrar planillas', 'href' => '/academico/calificaciones/planillas'],
             ['label' => 'Observaciones académicas', 'href' => '/academico/calificaciones/planillas'],
             ['label' => 'Ver boletines', 'href' => '/academico/calificaciones/boletines/preinforme'],
+            ['label' => 'Observaciones del boletín (director de grupo)', 'href' => '/academico/calificaciones/boletines/observaciones'],
         ],
     ],
     [

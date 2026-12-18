@@ -7,6 +7,7 @@
         $colorFormato = [
             'pantalla' => 'bg-sky-50 text-sky-700',
             'imprimible' => 'bg-emerald-50 text-emerald-700',
+            'pdf' => 'bg-rose-50 text-rose-700',
             'csv' => 'bg-amber-50 text-amber-700',
         ];
     @endphp

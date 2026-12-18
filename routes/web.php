@@ -278,7 +278,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/planillas', [PlanillaController::class, 'index'])->name('planillas.index');
         Route::post('/planillas', [PlanillaController::class, 'store'])->name('planillas.store');
 
-        Route::get('/boletines/imprimir', [BoletinController::class, 'imprimir'])->name('boletines.imprimir');
+        Route::get('/boletines/pdf', [BoletinController::class, 'pdf'])->name('boletines.pdf');
+        Route::get('/boletines/observaciones', [BoletinController::class, 'observaciones'])->name('boletines.observaciones');
+        Route::post('/boletines/observaciones', [BoletinController::class, 'guardarObservaciones'])->name('boletines.observaciones.store');
         Route::get('/boletines/{modo}', [BoletinController::class, 'index'])->name('boletines.index');
         Route::get('/consolidados', [BoletinController::class, 'consolidados'])->name('consolidados')->middleware('rol:directivo,administrativo');
     });

@@ -39,6 +39,55 @@
                 <a href="{{ route('academico.calificaciones.periodos.index') }}" class="underline">Habilitar períodos</a> para activarlos.
             </p>
         @elseif ($modo === 'generar')
+            @php
+                $paramsPdf = ['grupo' => $grupoSeleccionado->id, 'periodo' => $periodoSeleccionado->id];
+            @endphp
+
+            <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-800">Revisión antes de generar</h2>
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ $grupoSeleccionado->curso->grado->nombre }} · {{ $grupoSeleccionado->nombre }} — {{ $periodoSeleccionado->nombre }} ({{ $periodoSeleccionado->anio_lectivo }}) · {{ $filas->count() }} estudiantes
+                        </p>
+                    </div>
+                    @if ($filas->isNotEmpty())
+                        <a href="{{ route('academico.calificaciones.boletines.pdf', $paramsPdf) }}" target="_blank" class="rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:from-fuchsia-400 hover:to-indigo-400">
+                            ⬇ Descargar PDF del grupo
+                        </a>
+                    @endif
+                </div>
+
+                <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @if ($faltantes->isEmpty())
+                        <p class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">✓ Todas las áreas tienen las notas del período completas.</p>
+                    @else
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                            <p class="font-medium">Notas pendientes en este período:</p>
+                            <ul class="mt-1 list-disc pl-5 text-xs">
+                                @foreach ($faltantes as $f)
+                                    <li>{{ $f['area'] }} ({{ $f['docente'] }}): faltan {{ $f['faltan'] }}</li>
+                                @endforeach
+                            </ul>
+                            <p class="mt-1 text-xs">Puedes generar igual; esas áreas saldrán sin nota.</p>
+                        </div>
+                    @endif
+
+                    <div class="rounded-lg border px-3 py-2 text-sm {{ $observacionesRegistradas >= $filas->count() && $filas->isNotEmpty() ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-600' }}">
+                        Comportamiento y observación del director de grupo: <b>{{ $observacionesRegistradas }} de {{ $filas->count() }}</b> estudiantes.
+                        <a href="{{ route('academico.calificaciones.boletines.observaciones', $paramsPdf) }}" class="block text-xs font-medium text-indigo-600 hover:underline">Registrar / editar →</a>
+                    </div>
+
+                    @if ($areasSinDesempenos->isNotEmpty())
+                        <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 sm:col-span-2">
+                            Sin desempeños en el catálogo para {{ $grupoSeleccionado->curso->grado->nombre }} en este período:
+                            <b>{{ $areasSinDesempenos->implode(', ') }}</b>. Esas áreas saldrán solo con la nota.
+                            <a href="{{ route('academico.desempenos.editar') }}" class="text-xs font-medium text-indigo-600 hover:underline">Registrar desempeños →</a>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -56,8 +105,8 @@
                                     {{ $fila['promedio'] !== null ? number_format($fila['promedio'], 1) : '—' }}
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <a href="{{ route('academico.calificaciones.boletines.imprimir', ['grupo' => $grupoSeleccionado->id, 'periodo' => $periodoSeleccionado->id, 'estudiante' => $fila['estudiante']->id]) }}" target="_blank" class="rounded-lg bg-gradient-to-r from-fuchsia-500 to-indigo-500 px-3 py-1.5 text-xs font-semibold text-white hover:from-fuchsia-400 hover:to-indigo-400">
-                                        🖨 Imprimir boletín
+                                    <a href="{{ route('academico.calificaciones.boletines.pdf', $paramsPdf + ['estudiante' => $fila['estudiante']->id]) }}" target="_blank" class="rounded-lg border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50">
+                                        Boletín PDF
                                     </a>
                                 </td>
                             </tr>

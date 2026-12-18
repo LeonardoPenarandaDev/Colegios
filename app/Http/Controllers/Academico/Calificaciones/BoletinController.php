@@ -4,14 +4,19 @@ namespace App\Http\Controllers\Academico\Calificaciones;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Models\Calificacion;
+use App\Models\BoletinObservacion;
 use App\Models\ColegioDato;
 use App\Models\Grupo;
-use App\Models\Matricula;
 use App\Models\Periodo;
+use App\Models\User;
+use App\Support\GeneradorBoletin;
 use App\Support\ReporteNotas;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class BoletinController extends Controller
 {
@@ -42,6 +47,9 @@ class BoletinController extends Controller
 
         $filas = collect();
         $areas = collect();
+        $faltantes = collect();
+        $areasSinDesempenos = collect();
+        $observacionesRegistradas = 0;
         $bloqueado = false;
 
         if ($grupo && $periodo) {
@@ -49,6 +57,15 @@ class BoletinController extends Controller
 
             if (! $bloqueado) {
                 [$filas, $areas] = ReporteNotas::construir($grupo, $periodo->anio_lectivo, [$periodo->id]);
+            }
+
+            if ($modo === 'generar' && ! $bloqueado) {
+                $generador = new GeneradorBoletin($grupo, $periodo);
+                $faltantes = $generador->notasFaltantes();
+                $areasSinDesempenos = $generador->areasSinDesempenos();
+                $observacionesRegistradas = BoletinObservacion::where('periodo_id', $periodo->id)
+                    ->whereIn('matricula_id', $generador->matriculas()->pluck('id'))
+                    ->count();
             }
         }
 
@@ -64,58 +81,138 @@ class BoletinController extends Controller
             'bloqueado' => $bloqueado,
             'filas' => $filas,
             'areas' => $areas,
+            'faltantes' => $faltantes,
+            'areasSinDesempenos' => $areasSinDesempenos,
+            'observacionesRegistradas' => $observacionesRegistradas,
             'notaMinima' => ColegioDato::actual()->nota_minima_aprobacion,
         ]);
     }
 
-    public function imprimir(Request $request): View
+    /**
+     * PDF de boletines del período: todo el grupo, o un solo estudiante con ?estudiante=.
+     * El docente solo puede descargar boletines individuales de grupos donde tiene asignación.
+     */
+    public function pdf(Request $request): Response
     {
-        abort_if(in_array($request->user()->role, self::ROLES_SIN_ACCESO, true), 403);
+        $usuario = $request->user();
+        abort_if(in_array($usuario->role, self::ROLES_SIN_ACCESO, true), 403);
 
-        $grupo = Grupo::with(['curso.grado'])->findOrFail($request->query('grupo'));
+        $grupo = Grupo::findOrFail($request->query('grupo'));
         $periodo = Periodo::findOrFail($request->query('periodo'));
+        $estudianteId = $request->integer('estudiante') ?: null;
 
         abort_unless($periodo->boletin_habilitado, 403, 'Los boletines de este período no están habilitados.');
 
-        if ($request->user()->role === UserRole::Docente && ! $grupo->asignaciones()->where('docente_id', $request->user()->id)->exists()) {
-            abort(403);
+        if ($usuario->role === UserRole::Docente) {
+            abort_unless($estudianteId, 403);
+            abort_unless($grupo->asignaciones()->where('docente_id', $usuario->id)->exists(), 403);
         }
 
-        $matricula = Matricula::with('estudiante')
-            ->where('grupo_id', $grupo->id)
-            ->where('estudiante_id', $request->query('estudiante'))
-            ->where('anio_lectivo', $periodo->anio_lectivo)
-            ->firstOrFail();
+        $generador = new GeneradorBoletin($grupo, $periodo);
+        $boletines = $generador->boletines($estudianteId);
 
-        $asignaciones = $grupo->asignaciones()->with(['area', 'docente'])->get();
-        $calificaciones = Calificacion::where('matricula_id', $matricula->id)
-            ->where('periodo_id', $periodo->id)
-            ->get()
-            ->keyBy('asignacion_id');
+        abort_if($boletines->isEmpty(), 404, 'No hay estudiantes activos para generar boletines.');
 
-        $filasAreas = $asignaciones->map(function ($asignacion) use ($calificaciones) {
-            $calificacion = $calificaciones->get($asignacion->id);
+        @set_time_limit(300);
 
-            return [
-                'area' => $asignacion->area->nombre,
-                'docente' => $asignacion->docente->name,
-                'nota' => $calificacion?->valor,
-                'observacion' => $calificacion?->observacion,
-            ];
-        })->sortBy('area')->values();
+        $colegio = ColegioDato::actual();
 
-        $notasValidas = $filasAreas->pluck('nota')->filter(fn ($v) => $v !== null);
-
-        return view('academico.calificaciones.boletin-individual', [
-            'colegio' => ColegioDato::actual(),
-            'estudiante' => $matricula->estudiante,
-            'matricula' => $matricula,
-            'grupo' => $grupo,
+        $pdf = Pdf::loadView('academico.calificaciones.boletin-pdf', [
+            'colegio' => $colegio,
+            'logo' => $this->logoParaPdf($colegio),
             'periodo' => $periodo,
-            'filasAreas' => $filasAreas,
-            'promedio' => $notasValidas->isNotEmpty() ? round($notasValidas->avg(), 1) : null,
-            'notaMinima' => ColegioDato::actual()->nota_minima_aprobacion,
+            'generador' => $generador,
+            'boletines' => $boletines,
+            'generadoEl' => now('America/Bogota'),
+        ])->setPaper('letter')->setOption('isFontSubsettingEnabled', true);
+
+        $nombre = $estudianteId
+            ? 'boletin-'.$boletines->first()['estudiante']->apellidos.'-'.$periodo->nombre
+            : 'boletines-'.$grupo->curso->grado->nombre.'-'.$grupo->nombre.'-'.$periodo->nombre;
+
+        return $pdf->stream(Str::slug($nombre.'-'.$periodo->anio_lectivo).'.pdf');
+    }
+
+    public function observaciones(Request $request): View
+    {
+        $usuario = $request->user();
+        abort_if(in_array($usuario->role, self::ROLES_SIN_ACCESO, true), 403);
+
+        $grupos = Grupo::with(['curso.grado'])
+            ->when($usuario->role === UserRole::Docente, fn ($q) => $q->where('director_id', $usuario->id))
+            ->orderBy('nombre')->get();
+
+        $grupo = $request->query('grupo') ? $grupos->firstWhere('id', (int) $request->query('grupo')) : null;
+        $periodo = $request->query('periodo') ? Periodo::find($request->query('periodo')) : null;
+
+        abort_if($request->query('grupo') && ! $grupo, 403);
+
+        $matriculas = collect();
+        $registradas = collect();
+
+        if ($grupo && $periodo) {
+            $matriculas = (new GeneradorBoletin($grupo, $periodo))->matriculas();
+            $registradas = BoletinObservacion::where('periodo_id', $periodo->id)
+                ->whereIn('matricula_id', $matriculas->pluck('id'))
+                ->get()
+                ->keyBy('matricula_id');
+        }
+
+        return view('academico.calificaciones.boletin-observaciones', [
+            'grupos' => $grupos,
+            'periodos' => Periodo::orderByDesc('anio_lectivo')->orderBy('orden')->get(),
+            'grupoSeleccionado' => $grupo,
+            'periodoSeleccionado' => $periodo,
+            'matriculas' => $matriculas,
+            'registradas' => $registradas,
         ]);
+    }
+
+    public function guardarObservaciones(Request $request): RedirectResponse
+    {
+        $usuario = $request->user();
+        abort_if(in_array($usuario->role, self::ROLES_SIN_ACCESO, true), 403);
+
+        $validated = $request->validate([
+            'grupo_id' => ['required', 'exists:grupos,id'],
+            'periodo_id' => ['required', 'exists:periodos,id'],
+            'comportamiento' => ['nullable', 'array'],
+            'comportamiento.*' => ['nullable', 'numeric', 'min:0', 'max:5'],
+            'observacion' => ['nullable', 'array'],
+            'observacion.*' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'comportamiento.*.max' => 'La nota de comportamiento debe estar entre 0 y 5.',
+            'comportamiento.*.min' => 'La nota de comportamiento debe estar entre 0 y 5.',
+        ]);
+
+        $grupo = Grupo::findOrFail($validated['grupo_id']);
+        $periodo = Periodo::findOrFail($validated['periodo_id']);
+
+        $this->autorizarDirectorDeGrupo($usuario, $grupo);
+
+        $matriculaIds = (new GeneradorBoletin($grupo, $periodo))->matriculas()->pluck('id');
+
+        foreach ($matriculaIds as $matriculaId) {
+            $nota = $validated['comportamiento'][$matriculaId] ?? null;
+            $observacion = trim($validated['observacion'][$matriculaId] ?? '');
+
+            if (($nota === null || $nota === '') && $observacion === '') {
+                BoletinObservacion::where('matricula_id', $matriculaId)->where('periodo_id', $periodo->id)->delete();
+
+                continue;
+            }
+
+            BoletinObservacion::updateOrCreate(
+                ['matricula_id' => $matriculaId, 'periodo_id' => $periodo->id],
+                [
+                    'nota_comportamiento' => $nota === null || $nota === '' ? null : $nota,
+                    'observacion' => $observacion ?: null,
+                    'registrado_por_id' => $usuario->id,
+                ],
+            );
+        }
+
+        return back()->with('status', 'Observaciones del boletín guardadas.');
     }
 
     public function consolidados(Request $request): View
@@ -145,5 +242,43 @@ class BoletinController extends Controller
             'areas' => $areas,
             'notaMinima' => ColegioDato::actual()->nota_minima_aprobacion,
         ]);
+    }
+
+    private function autorizarDirectorDeGrupo(User $usuario, Grupo $grupo): void
+    {
+        if ($usuario->role === UserRole::Docente) {
+            abort_unless($grupo->director_id === $usuario->id, 403);
+        }
+    }
+
+    /**
+     * Logo reducido como data URI: dompdf no necesita leer del disco y el PDF no carga la imagen original (2500 px).
+     */
+    private function logoParaPdf(ColegioDato $colegio): ?string
+    {
+        $ruta = $colegio->logo_path ? storage_path('app/public/'.$colegio->logo_path) : null;
+
+        if (! $ruta || ! is_file($ruta)) {
+            return null;
+        }
+
+        $original = @imagecreatefromstring(file_get_contents($ruta));
+
+        if (! $original) {
+            return null;
+        }
+
+        $ancho = 220;
+        $alto = (int) round(imagesy($original) * $ancho / imagesx($original));
+        $reducida = imagecreatetruecolor($ancho, $alto);
+        imagealphablending($reducida, false);
+        imagesavealpha($reducida, true);
+        imagefill($reducida, 0, 0, imagecolorallocatealpha($reducida, 255, 255, 255, 127));
+        imagecopyresampled($reducida, $original, 0, 0, 0, 0, $ancho, $alto, imagesx($original), imagesy($original));
+
+        ob_start();
+        imagepng($reducida);
+
+        return 'data:image/png;base64,'.base64_encode(ob_get_clean());
     }
 }
