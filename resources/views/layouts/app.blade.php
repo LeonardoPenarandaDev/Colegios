@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Inicio') — {{ $colegioActual->nombre ?: config('app.name') }}</title>
+    @include('partials.tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
@@ -59,6 +60,9 @@
                         @endforeach
                     </nav>
                 </details>
+
+                {{-- Modo claro / oscuro --}}
+                <x-tema-toggle />
 
                 {{-- Notificaciones --}}
                 <details class="relative" data-menu>

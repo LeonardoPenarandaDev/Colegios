@@ -65,3 +65,43 @@ document.addEventListener('click', (event) => {
         }
     });
 });
+
+// Modo claro / oscuro. El tema inicial lo aplica partials/tema.blade.php en el <head>;
+// aquí solo se maneja el botón (x-tema-toggle) y los cambios de preferencia del sistema.
+function temaOscuroActivo() {
+    return document.documentElement.classList.contains('dark');
+}
+
+function actualizarBotonesTema() {
+    const etiqueta = temaOscuroActivo() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    document.querySelectorAll('[data-tema-toggle]').forEach((boton) => {
+        boton.title = etiqueta;
+        boton.setAttribute('aria-label', etiqueta);
+    });
+}
+
+document.querySelectorAll('[data-tema-toggle]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+        const oscuro = !temaOscuroActivo();
+        document.documentElement.classList.toggle('dark', oscuro);
+        try {
+            localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro');
+        } catch (e) {
+            // Sin localStorage (modo privado estricto): el cambio dura solo en esta página.
+        }
+        actualizarBotonesTema();
+    });
+});
+
+// Si el usuario nunca eligió un tema, seguir el del sistema operativo cuando cambie.
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let elegido = null;
+    try {
+        elegido = localStorage.getItem('tema');
+    } catch (e) {}
+    if (elegido) return;
+    document.documentElement.classList.toggle('dark', event.matches);
+    actualizarBotonesTema();
+});
+
+actualizarBotonesTema();

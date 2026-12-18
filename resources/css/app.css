@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+@import './tema-oscuro.css';
+
+/* Variante dark: basada en la clase .dark de <html> (la pone el script de partials/tema), para ajustes puntuales. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

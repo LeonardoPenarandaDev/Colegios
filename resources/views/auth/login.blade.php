@@ -4,36 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Iniciar sesión — {{ $colegioActual->nombre ?: config('app.name') }}</title>
+    @include('partials.tema')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen overflow-hidden bg-slate-50 text-slate-800 antialiased">
 
-    {{-- Fondo decorativo --}}
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-        <div class="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-fuchsia-200/50 blur-3xl"></div>
-        <div class="absolute -right-24 top-1/3 h-[28rem] w-[28rem] rounded-full bg-emerald-200/40 blur-3xl"></div>
-        <div class="absolute bottom-[-10rem] left-1/3 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(15,23,42,0.05)_1px,transparent_0)] bg-[length:28px_28px]"></div>
-    </div>
+    @include('auth.partials.fondo')
+
+    <x-tema-toggle class="absolute right-4 top-4 z-10" />
 
     <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
 
-        {{-- Identidad --}}
-        <div class="mb-6 flex flex-col items-center text-center">
-            <div class="relative mb-4">
-                <div class="absolute inset-0 -m-3 rounded-full bg-gradient-to-br from-fuchsia-400 to-indigo-400 opacity-30 blur-2xl"></div>
-                @if ($colegioActual->logo_path)
-                    <img src="{{ asset('storage/'.$colegioActual->logo_path) }}" alt="Logo"
-                        class="relative h-28 w-28 rounded-3xl border-4 border-white bg-white object-cover shadow-xl shadow-indigo-500/20">
-                @else
-                    <div class="relative flex h-28 w-28 items-center justify-center rounded-3xl border-4 border-white bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-3xl font-black text-white shadow-xl shadow-indigo-500/20">
-                        {{ collect(explode(' ', $colegioActual->nombre ?: config('app.name')))->map(fn ($p) => mb_substr($p, 0, 1))->join('') }}
-                    </div>
-                @endif
-            </div>
-            <h1 class="text-lg font-semibold tracking-tight text-slate-800">{{ $colegioActual->nombre ?: config('app.name') }}</h1>
-            <p class="text-xs uppercase tracking-[0.2em] text-slate-400">Plataforma de gestión escolar</p>
-        </div>
+        @include('auth.partials.identidad')
 
         {{-- Card --}}
         <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">

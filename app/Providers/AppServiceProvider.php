@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer(['layouts.app', 'auth.login'], function ($view) {
+        View::composer(['layouts.app', 'auth.login', 'auth.forgot-password', 'auth.reset-password'], function ($view) {
             $view->with('colegioActual', ColegioDato::actual());
         });
     }
