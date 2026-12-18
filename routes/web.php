@@ -94,6 +94,7 @@ use App\Http\Controllers\Administrativo\Estudiante\MatriculaController;
 use App\Http\Controllers\Administrativo\Estudiante\ReubicarController;
 use App\Http\Controllers\Account\ComingSoonController as AccountComingSoonController;
 use App\Http\Controllers\Account\MensajeController;
+use App\Http\Controllers\Account\ReporteController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\PhotoController;
 use App\Http\Controllers\Auth\LoginController;
@@ -149,6 +150,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/mensajes/{mensaje}/no-leido', [MensajeController::class, 'marcarNoLeido'])->name('mensajes.no-leido');
         Route::delete('/mensajes/{mensaje}', [MensajeController::class, 'destroy'])->name('mensajes.destroy');
         Route::get('/mensajes/{mensaje}/adjunto', [MensajeController::class, 'adjunto'])->name('mensajes.adjunto');
+
+        Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
 
         Route::get('/{slug}', [AccountComingSoonController::class, 'show'])->name('coming-soon');
     });

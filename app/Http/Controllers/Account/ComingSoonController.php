@@ -8,7 +8,6 @@ use Illuminate\View\View;
 class ComingSoonController extends Controller
 {
     private const TITLES = [
-        'reportes' => 'Lista de reportes',
         'videotutoriales' => 'Lista de videotutoriales',
         'manual-usuario' => 'Manual del usuario',
         'capacitaciones' => 'Sesiones de capacitación',

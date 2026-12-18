@@ -172,3 +172,49 @@ document.querySelectorAll('[data-redactar]').forEach((form) => {
         }
     });
 });
+
+// Lista de reportes: búsqueda y filtro por formato
+document.querySelectorAll('[data-reportes]').forEach((contenedor) => {
+    const buscar = contenedor.querySelector('[data-reportes-buscar]');
+    const botones = contenedor.querySelectorAll('[data-reportes-formato]');
+    const contador = contenedor.querySelector('[data-reportes-contador]');
+    const vacio = contenedor.querySelector('[data-reportes-vacio]');
+    let formato = '';
+
+    const normalizar = (texto) => texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    const aplicar = () => {
+        const palabras = normalizar(buscar?.value ?? '').split(/\s+/).filter(Boolean);
+        let visibles = 0;
+
+        contenedor.querySelectorAll('[data-reportes-grupo]').forEach((grupo) => {
+            let enGrupo = 0;
+            grupo.querySelectorAll('[data-reporte]').forEach((tarjeta) => {
+                const coincide = palabras.every((p) => tarjeta.dataset.texto.includes(p))
+                    && (!formato || tarjeta.dataset.formatos.split(' ').includes(formato));
+                tarjeta.classList.toggle('hidden', !coincide);
+                if (coincide) enGrupo++;
+            });
+            grupo.classList.toggle('hidden', enGrupo === 0);
+            visibles += enGrupo;
+        });
+
+        if (contador) contador.textContent = visibles;
+        vacio?.classList.toggle('hidden', visibles > 0);
+    };
+
+    buscar?.addEventListener('input', aplicar);
+    botones.forEach((boton) => {
+        boton.addEventListener('click', () => {
+            formato = boton.dataset.reportesFormato;
+            botones.forEach((b) => {
+                const activo = b === boton;
+                b.classList.toggle('bg-indigo-600', activo);
+                b.classList.toggle('text-white', activo);
+                b.classList.toggle('bg-slate-100', !activo);
+                b.classList.toggle('text-slate-600', !activo);
+            });
+            aplicar();
+        });
+    });
+});

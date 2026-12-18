@@ -117,12 +117,13 @@ def cuenta(prefijo):
     ["Buzón de mensajes", "Mensajes internos: recibidos, enviados y redactar (vea la sección <i>Mensajes</i>)."],
     ["Cambiar clave", "Escriba su contraseña actual y la nueva dos veces. Al guardar, la próxima vez entrará con la nueva."],
     ["Cambiar foto", "Suba una foto (JPG o PNG). Se verá en la parte superior, en su tarjeta de inicio y en su carnet."],
+    ["Lista de reportes", "Reúne en una sola página todas las consultas, listados y documentos imprimibles a los que usted tiene acceso, agrupados por tema. Escriba en el buscador (por ejemplo <i>certificado</i>, <i>asistencia</i> o <i>notas</i>) o filtre por formato: <b>En pantalla</b>, <b>Imprimible</b> o <b>CSV / Excel</b>. Cada tarjeta lo lleva directo a la pantalla del reporte."],
     ["Cerrar sesión", "Salga siempre al terminar, sobre todo en computadores compartidos."],
 ])}
 {fig(prefijo + "-clave", "Cambio de contraseña") if prefijo == "adm" else ""}
 <h3>Modo claro y modo oscuro</h3>
 <p>El botón de la luna 🌙 (o del sol ☀️), en la barra superior junto a la campana, cambia la apariencia entre <b>modo claro</b> y <b>modo oscuro</b>. Si nunca lo pulsa, el sistema usa el mismo modo que tenga configurado su computador o celular. Los documentos para imprimir siempre salen en claro.</p>
-<p>Las demás opciones de ese menú (reportes, videotutoriales, manual del usuario, capacitaciones, contáctenos, términos) aún aparecen como <b>“Próximamente”</b>.</p>
+<p>Las demás opciones de ese menú (videotutoriales, manual del usuario, capacitaciones, contáctenos, términos) aún aparecen como <b>“Próximamente”</b>.</p>
 """
 
 
@@ -467,7 +468,7 @@ adm.append(("Funciones en construcción", f"""
     ["Comportamiento", "Formatos de disciplina."],
     ["S.G.C.", "Encuestas, encuesta de necesidades y evaluación de formación."],
     ["Varios", "Recepción, mensajes de texto, notificaciones push, correos institucionales."],
-    ["Cuenta", "Reportes, videotutoriales, manual, capacitaciones, contáctenos, términos y condiciones."],
+    ["Cuenta", "Videotutoriales, manual, capacitaciones, contáctenos, términos y condiciones."],
 ])}
 """))
 
