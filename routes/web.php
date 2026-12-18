@@ -93,6 +93,7 @@ use App\Http\Controllers\Administrativo\Estudiante\EstudianteController;
 use App\Http\Controllers\Administrativo\Estudiante\MatriculaController;
 use App\Http\Controllers\Administrativo\Estudiante\ReubicarController;
 use App\Http\Controllers\Account\ComingSoonController as AccountComingSoonController;
+use App\Http\Controllers\Account\MensajeController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Account\PhotoController;
 use App\Http\Controllers\Auth\LoginController;
@@ -138,6 +139,16 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/foto', [PhotoController::class, 'edit'])->name('photo.edit');
         Route::post('/foto', [PhotoController::class, 'update'])->name('photo.update');
+
+        // Mensajería interna
+        Route::get('/buzon-mensajes', [MensajeController::class, 'index'])->name('mensajes.index');
+        Route::get('/mensajes/nuevo', [MensajeController::class, 'create'])->name('mensajes.create');
+        Route::post('/mensajes', [MensajeController::class, 'store'])->name('mensajes.store');
+        Route::get('/mensajes/{mensaje}', [MensajeController::class, 'show'])->name('mensajes.show');
+        Route::post('/mensajes/{mensaje}/responder', [MensajeController::class, 'responder'])->name('mensajes.responder');
+        Route::put('/mensajes/{mensaje}/no-leido', [MensajeController::class, 'marcarNoLeido'])->name('mensajes.no-leido');
+        Route::delete('/mensajes/{mensaje}', [MensajeController::class, 'destroy'])->name('mensajes.destroy');
+        Route::get('/mensajes/{mensaje}/adjunto', [MensajeController::class, 'adjunto'])->name('mensajes.adjunto');
 
         Route::get('/{slug}', [AccountComingSoonController::class, 'show'])->name('coming-soon');
     });

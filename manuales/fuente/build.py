@@ -114,12 +114,37 @@ def cuenta(prefijo):
     return f"""
 <p>Al pulsar su nombre o su foto (arriba a la derecha) se abre el menú de su cuenta:</p>
 {tabla(["Opción", "Para qué sirve"], [
+    ["Buzón de mensajes", "Mensajes internos: recibidos, enviados y redactar (vea la sección <i>Mensajes</i>)."],
     ["Cambiar clave", "Escriba su contraseña actual y la nueva dos veces. Al guardar, la próxima vez entrará con la nueva."],
     ["Cambiar foto", "Suba una foto (JPG o PNG). Se verá en la parte superior, en su tarjeta de inicio y en su carnet."],
     ["Cerrar sesión", "Salga siempre al terminar, sobre todo en computadores compartidos."],
 ])}
 {fig(prefijo + "-clave", "Cambio de contraseña") if prefijo == "adm" else ""}
-<p>Las demás opciones de ese menú (buzón de mensajes, videotutoriales, manual del usuario, capacitaciones, contáctenos, términos) aún aparecen como <b>“Próximamente”</b>.</p>
+<h3>Modo claro y modo oscuro</h3>
+<p>El botón de la luna 🌙 (o del sol ☀️), en la barra superior junto a la campana, cambia la apariencia entre <b>modo claro</b> y <b>modo oscuro</b>. Si nunca lo pulsa, el sistema usa el mismo modo que tenga configurado su computador o celular. Los documentos para imprimir siempre salen en claro.</p>
+<p>Las demás opciones de ese menú (reportes, videotutoriales, manual del usuario, capacitaciones, contáctenos, términos) aún aparecen como <b>“Próximamente”</b>.</p>
+"""
+
+
+def mensajes(a_quien, masivo=""):
+    return f"""
+<p>El sistema tiene un buzón de mensajes interno para comunicarse dentro de la institución. Se abre desde {ruta("Cuenta", "Buzón de mensajes")} (menú de su nombre), con el botón ✉️ de la derecha o desde <i>Mensajes recientes</i> en el inicio.</p>
+<h3>Saber si tiene mensajes nuevos</h3>
+<p>La <b>campana 🔔</b> de la barra superior muestra un número con los mensajes sin leer; al pulsarla verá quién le escribió y el asunto. En el buzón, los mensajes sin leer aparecen resaltados con un punto de color.</p>
+<h3>Escribir un mensaje</h3>
+{pasos("En el buzón pulse <b>Redactar</b>.",
+       "En <b>Para</b>, escriba en el buscador un nombre, grupo o área y marque a las personas. Las elegidas aparecen arriba; pulse la ✕ de cada una para quitarla.",
+       "Escriba el <b>asunto</b> y el <b>mensaje</b>. Si quiere, adjunte un archivo (máximo 10 MB).",
+       "Pulse <b>Enviar</b>.")}
+<p><b>¿A quién puede escribir?</b> {a_quien}</p>
+{masivo}
+<h3>Leer y responder</h3>
+{lista("Al abrir un mensaje se ve la conversación completa, con las respuestas en orden.",
+       "Escriba en el recuadro de abajo y pulse <b>Responder</b>: la respuesta le llega a quien le escribió.",
+       "En sus mensajes enviados verá si ya fueron leídos (<i>✓✓ Leído</i>), o cuántos destinatarios los leyeron en un envío a varias personas.",
+       "<b>Eliminar</b> quita el mensaje solo de su buzón; los demás lo siguen viendo.",
+       "<b>Marcar como no leído</b> lo deja pendiente para revisarlo después.")}
+{nota("Cuando un mensaje se envía a varias personas, cada destinatario no ve los nombres de los demás, y si responde, solo le llega a quien lo envió.", "Privacidad")}
 """
 
 # ======================================================= MANUAL ADMINISTRATIVO
@@ -429,6 +454,10 @@ adm.append(("Permisos de acceso", f"""
        "Para quitarlo, pulse de nuevo la etiqueta (queda en gris). El menú Financiero desaparece para ese usuario, y aunque intente entrar escribiendo la dirección, el sistema se lo impide.")}
 """))
 
+adm.append(("Mensajes", mensajes(
+    "A cualquier usuario del sistema: personal, docentes, estudiantes y acudientes.",
+    nota("Además de personas, en <b>Envío masivo</b> puede elegir <i>Todos los docentes</i>, <i>Todo el personal</i>, o los <i>Estudiantes</i> o <i>Acudientes</i> de cualquier grupo. Útil para circulares, citaciones a reuniones de padres o avisos a un curso.", "Envío masivo"))))
+
 adm.append(("Funciones en construcción", f"""
 <p>Algunas opciones del menú aparecen pero muestran una página <b>“Próximamente”</b>. Todavía no están disponibles:</p>
 {tabla(["Menú", "Opciones aún no disponibles"], [
@@ -438,7 +467,7 @@ adm.append(("Funciones en construcción", f"""
     ["Comportamiento", "Formatos de disciplina."],
     ["S.G.C.", "Encuestas, encuesta de necesidades y evaluación de formación."],
     ["Varios", "Recepción, mensajes de texto, notificaciones push, correos institucionales."],
-    ["Cuenta", "Buzón de mensajes, reportes, videotutoriales, manual, capacitaciones, contáctenos, términos y condiciones."],
+    ["Cuenta", "Reportes, videotutoriales, manual, capacitaciones, contáctenos, términos y condiciones."],
 ])}
 """))
 
@@ -560,6 +589,10 @@ doc.append(("Recursos y mi información", f"""
 {nota("La hoja de vida es de solo lectura. Si un dato está mal o desactualizado, pida la corrección a Secretaría.")}
 """))
 
+doc.append(("Mensajes", mensajes(
+    "A directivos, administrativos y demás docentes, y a los estudiantes y acudientes de los grupos donde usted dicta clase o es director de grupo.",
+    nota("En <b>Envío masivo</b> aparecen sus grupos: puede escribir de una vez a <i>los estudiantes</i> o a <i>los acudientes</i> de un grupo, por ejemplo para recordar una tarea o citar a reunión.", "Envío masivo"))))
+
 doc.append(("Preguntas frecuentes", faq(
     ("No me aparece un grupo o un área en la planilla.", "Esa asignación no está registrada a su nombre. Pida a Coordinación que la cree."),
     ("No me deja guardar las notas.", "El período está cerrado. Si necesita registrar o corregir notas, solicite a Coordinación que lo habilite."),
@@ -674,6 +707,9 @@ est.append(("Acudientes: uso de la cuenta", f"""
 {fig("acu-perfil", "Documentos y estado de cuenta")}
 {aviso("Los pagos se realizan en la institución o por los medios que esta indique; el sistema permite <b>consultar</b> el estado de cuenta, no pagar en línea. Las constancias, certificados y paz y salvo se solicitan en Secretaría.", "Pagos y documentos")}
 """))
+
+est.append(("Mensajes", mensajes(
+    "<b>Estudiantes:</b> a sus docentes, al director de su grupo y a directivos y administrativos (por ejemplo, Secretaría). <b>Acudientes:</b> a los docentes y directores de grupo de sus hijos, y a directivos y administrativos. Los estudiantes y acudientes no pueden escribirse entre sí.")))
 
 est.append(("Preguntas frecuentes", faq(
     ("¿Cuál es mi usuario?", "Su número de documento de identidad (sin puntos ni espacios)."),

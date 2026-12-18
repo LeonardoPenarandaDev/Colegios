@@ -64,16 +64,32 @@
                 {{-- Modo claro / oscuro --}}
                 <x-tema-toggle />
 
-                {{-- Notificaciones --}}
+                {{-- Notificaciones: mensajes sin leer --}}
                 <details class="relative" data-menu>
-                    <summary class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700">
+                    <summary class="relative flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                        title="{{ $mensajesNoLeidos ? $mensajesNoLeidos.' mensaje(s) sin leer' : 'Notificaciones' }}">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M10 2a6 6 0 0 0-6 6c0 3.5-1.2 4.9-1.7 5.4a1 1 0 0 0 .7 1.6h14a1 1 0 0 0 .7-1.6c-.5-.5-1.7-1.9-1.7-5.4a6 6 0 0 0-6-6ZM8.3 17a1.7 1.7 0 0 0 3.4 0Z"/>
                         </svg>
+                        @if ($mensajesNoLeidos)
+                            <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-fuchsia-500 px-1 text-[10px] font-bold leading-none text-white">
+                                {{ $mensajesNoLeidos > 9 ? '9+' : $mensajesNoLeidos }}
+                            </span>
+                        @endif
                     </summary>
-                    <div class="absolute right-0 top-full z-20 mt-1.5 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-                        <p class="text-sm font-medium text-slate-700">Notificaciones</p>
-                        <p class="mt-2 text-sm text-slate-400">No tienes notificaciones nuevas.</p>
+                    <div class="absolute right-0 top-full z-20 mt-1.5 w-80 max-w-[90vw] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                        <p class="px-2 pb-1 pt-1 text-sm font-medium text-slate-700">Notificaciones</p>
+                        @forelse ($ultimosNoLeidos as $notificacion)
+                            <a href="{{ route('account.mensajes.show', $notificacion->mensaje) }}" class="block rounded-lg px-2 py-2 hover:bg-slate-50">
+                                <p class="truncate text-sm font-medium text-slate-800">✉️ {{ $notificacion->mensaje->remitente->name }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ $notificacion->mensaje->asunto }}</p>
+                            </a>
+                        @empty
+                            <p class="px-2 py-2 text-sm text-slate-400">No tienes notificaciones nuevas.</p>
+                        @endforelse
+                        <a href="{{ route('account.mensajes.index') }}" class="mt-1 block rounded-lg border-t border-slate-100 px-2 pt-2 text-center text-xs font-medium text-indigo-600 hover:underline">
+                            {{ $mensajesNoLeidos > 5 ? 'Ver los '.$mensajesNoLeidos.' mensajes sin leer' : 'Ir al buzón de mensajes' }}
+                        </a>
                     </div>
                 </details>
 
@@ -147,11 +163,14 @@
 
     {{-- Botonera flotante lateral derecha --}}
     <div class="fixed right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-3 lg:flex">
-        @foreach (['📊' => 'Estadísticas', '✉️' => 'Mensajes', '❓' => 'Ayuda'] as $icon => $label)
-            <button type="button" title="{{ $label }}" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-lg shadow hover:bg-indigo-50">
-                {{ $icon }}
-            </button>
-        @endforeach
+        <button type="button" title="Estadísticas" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-lg shadow hover:bg-indigo-50">📊</button>
+        <a href="{{ route('account.mensajes.index') }}" title="Mensajes" class="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-lg shadow hover:bg-indigo-50">
+            ✉️
+            @if ($mensajesNoLeidos)
+                <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-fuchsia-500 px-1 text-[10px] font-bold leading-none text-white">{{ $mensajesNoLeidos > 9 ? '9+' : $mensajesNoLeidos }}</span>
+            @endif
+        </a>
+        <button type="button" title="Ayuda" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-lg shadow hover:bg-indigo-50">❓</button>
     </div>
 
     {{-- WhatsApp flotante --}}

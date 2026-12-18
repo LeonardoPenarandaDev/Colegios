@@ -246,8 +246,21 @@
                         <p class="text-sm text-slate-400">No hay eventos próximos registrados.</p>
                     </div>
                     <div>
-                        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Mensajes recientes</p>
-                        <p class="text-sm text-slate-400">No tienes mensajes recientes.</p>
+                        <div class="mb-2 flex items-center justify-between">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Mensajes recientes</p>
+                            <a href="{{ route('account.mensajes.index') }}" class="text-xs font-medium text-indigo-600 hover:underline">Ver todos</a>
+                        </div>
+                        @forelse ($mensajesRecientes as $reciente)
+                            <a href="{{ route('account.mensajes.show', $reciente->mensaje) }}" class="-mx-2 block rounded-lg px-2 py-1.5 hover:bg-slate-50">
+                                <p @class(['truncate text-sm', 'font-semibold text-slate-800' => ! $reciente->leido_at, 'text-slate-700' => $reciente->leido_at])>
+                                    @unless ($reciente->leido_at) <span class="mr-1 inline-block h-2 w-2 rounded-full bg-fuchsia-500"></span> @endunless
+                                    {{ $reciente->mensaje->asunto }}
+                                </p>
+                                <p class="truncate text-xs text-slate-400">{{ $reciente->mensaje->remitente->name }} · {{ $reciente->mensaje->created_at->diffForHumans() }}</p>
+                            </a>
+                        @empty
+                            <p class="text-sm text-slate-400">No tienes mensajes recientes.</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
