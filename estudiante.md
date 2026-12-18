@@ -70,6 +70,11 @@
   hub "Mi cuenta y documentos", que ahora solo deja el carnet y muestra un aviso de "solicítalo en Secretaría"
 - [✓] Mi estado de cuenta — nuevo, dentro de `Estudiante\PerfilController`: lista sus propios `Recibo`/`Pago`
   (Financiero), sin exponer el resto del menú Financiero
+- [✓] Estado de cuenta de matrícula y pensiones desde **app_pagos** (2026-11-18) — `App\Services\PagosApiClient`
+  consulta la API de app_pagos por `numero_documento` (identificador compartido entre ambas apps) y la vista
+  `shared/estado-cuenta-pagos` lo muestra arriba de los recibos internos (renombrados "Otros cobros de la
+  institución"). Igual para Acudiente con el hijo seleccionado. Requiere `PAGOS_API_URL` y `PAGOS_API_KEY`
+  en `.env`; detalle en `app_pagos/DOCUMENTACION_APLICACION.md`, sección 13
 
 ### Común a todos los roles (ya construido, revisar en `plan.md`)
 

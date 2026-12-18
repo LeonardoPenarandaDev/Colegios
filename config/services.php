@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // API de estados de cuenta de app_pagos (sistema de pagos externo)
+    'pagos' => [
+        'url' => env('PAGOS_API_URL'),
+        'key' => env('PAGOS_API_KEY'),
+        'timeout' => (int) env('PAGOS_API_TIMEOUT', 8),
+        'cache_seconds' => (int) env('PAGOS_API_CACHE_SECONDS', 120),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

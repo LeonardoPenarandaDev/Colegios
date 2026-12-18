@@ -17,9 +17,11 @@
             directamente en Secretaría.
         </p>
 
+        @include('shared.estado-cuenta-pagos', ['estadoPagos' => $estadoPagos])
+
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 bg-slate-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Mi estado de cuenta
+                Otros cobros de la institución
             </div>
             <table class="w-full text-left text-sm">
                 <thead class="text-xs uppercase tracking-wide text-slate-500">
