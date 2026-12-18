@@ -153,7 +153,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{slug}', [AccountComingSoonController::class, 'show'])->name('coming-soon');
     });
 
-    Route::prefix('academico/colegio')->name('academico.colegio.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('academico/colegio')->name('academico.colegio.')->group(function () {
         Route::get('/datos-generales', [DatosGeneralesController::class, 'edit'])->name('datos-generales.edit');
         Route::put('/datos-generales', [DatosGeneralesController::class, 'update'])->name('datos-generales.update');
 
@@ -186,7 +186,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/areas/{area}', [AreaController::class, 'destroy'])->name('areas.destroy');
     });
 
-    Route::prefix('academico/asignacion')->name('academico.asignacion.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('academico/asignacion')->name('academico.asignacion.')->group(function () {
         Route::get('/plan-estudios', [PlanEstudioController::class, 'index'])->name('plan-estudios.index');
         Route::post('/plan-estudios', [PlanEstudioController::class, 'store'])->name('plan-estudios.store');
         Route::delete('/plan-estudios/{planEstudio}', [PlanEstudioController::class, 'destroy'])->name('plan-estudios.destroy');
@@ -206,13 +206,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/horarios/{horario}', [HorarioController::class, 'destroy'])->name('horarios.destroy');
     });
 
-    Route::prefix('academico/documentos')->name('academico.documentos.')->group(function () {
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('academico/documentos')->name('academico.documentos.')->group(function () {
         Route::get('/{categoria}', [DocumentoController::class, 'index'])->name('index');
         Route::post('/{categoria}', [DocumentoController::class, 'store'])->name('store');
         Route::delete('/documento/{documento}', [DocumentoController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('academico/recursos')->name('academico.recursos.')->group(function () {
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('academico/recursos')->name('academico.recursos.')->group(function () {
         Route::get('/compromisos', [CompromisoController::class, 'index'])->name('compromisos.index');
         Route::post('/compromisos', [CompromisoController::class, 'store'])->name('compromisos.store');
         Route::delete('/compromisos/{compromiso}', [CompromisoController::class, 'destroy'])->name('compromisos.destroy');
@@ -226,13 +226,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/sitios-sugeridos/{sitio}', [SitioSugeridoController::class, 'destroy'])->name('sitios-sugeridos.destroy');
     });
 
-    Route::prefix('academico/planeacion')->name('academico.planeacion.')->group(function () {
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('academico/planeacion')->name('academico.planeacion.')->group(function () {
         Route::get('/{categoria}', [EventoAcademicoController::class, 'index'])->name('index');
         Route::post('/{categoria}', [EventoAcademicoController::class, 'store'])->name('store');
         Route::delete('/evento/{evento}', [EventoAcademicoController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('administrativo/estudiante')->name('administrativo.estudiante.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('administrativo/estudiante')->name('administrativo.estudiante.')->group(function () {
         Route::get('/listar', [EstudianteController::class, 'index'])->name('listar');
         Route::post('/listar', [EstudianteController::class, 'store'])->name('store');
         Route::delete('/listar/{estudiante}', [EstudianteController::class, 'destroy'])->name('destroy');
@@ -265,50 +265,50 @@ Route::middleware('auth')->group(function () {
         Route::post('/acudientes/{estudiante}/{acudiente}/parentesco', [AcudienteController::class, 'actualizarParentesco'])->name('acudientes.actualizar-parentesco');
     });
 
-    Route::prefix('academico/calificaciones')->name('academico.calificaciones.')->group(function () {
-        Route::get('/periodos', [PeriodoController::class, 'index'])->name('periodos.index');
-        Route::post('/periodos', [PeriodoController::class, 'store'])->name('periodos.store');
-        Route::post('/periodos/{periodo}/toggle', [PeriodoController::class, 'toggle'])->name('periodos.toggle');
-        Route::post('/periodos/{periodo}/toggle-boletin', [PeriodoController::class, 'toggleBoletin'])->name('periodos.toggle-boletin');
-        Route::delete('/periodos/{periodo}', [PeriodoController::class, 'destroy'])->name('periodos.destroy');
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('academico/calificaciones')->name('academico.calificaciones.')->group(function () {
+        Route::get('/periodos', [PeriodoController::class, 'index'])->name('periodos.index')->middleware('rol:directivo,administrativo');
+        Route::post('/periodos', [PeriodoController::class, 'store'])->name('periodos.store')->middleware('rol:directivo,administrativo');
+        Route::post('/periodos/{periodo}/toggle', [PeriodoController::class, 'toggle'])->name('periodos.toggle')->middleware('rol:directivo,administrativo');
+        Route::post('/periodos/{periodo}/toggle-boletin', [PeriodoController::class, 'toggleBoletin'])->name('periodos.toggle-boletin')->middleware('rol:directivo,administrativo');
+        Route::delete('/periodos/{periodo}', [PeriodoController::class, 'destroy'])->name('periodos.destroy')->middleware('rol:directivo,administrativo');
 
         Route::get('/planillas', [PlanillaController::class, 'index'])->name('planillas.index');
         Route::post('/planillas', [PlanillaController::class, 'store'])->name('planillas.store');
 
         Route::get('/boletines/imprimir', [BoletinController::class, 'imprimir'])->name('boletines.imprimir');
         Route::get('/boletines/{modo}', [BoletinController::class, 'index'])->name('boletines.index');
-        Route::get('/consolidados', [BoletinController::class, 'consolidados'])->name('consolidados');
+        Route::get('/consolidados', [BoletinController::class, 'consolidados'])->name('consolidados')->middleware('rol:directivo,administrativo');
     });
 
-    Route::get('/academico/estimulos/{modo}', [EstimuloController::class, 'index'])->name('academico.estimulos.index');
-    Route::get('/academico/estadisticas/{modo}', [EstadisticaController::class, 'index'])->name('academico.estadisticas.index');
+    Route::get('/academico/estimulos/{modo}', [EstimuloController::class, 'index'])->name('academico.estimulos.index')->middleware('rol:directivo,administrativo');
+    Route::get('/academico/estadisticas/{modo}', [EstadisticaController::class, 'index'])->name('academico.estadisticas.index')->middleware('rol:directivo,administrativo');
 
-    Route::prefix('academico/piar')->name('academico.piar.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('academico/piar')->name('academico.piar.')->group(function () {
         Route::get('/', [PiarController::class, 'index'])->name('index');
         Route::post('/', [PiarController::class, 'store'])->name('store');
         Route::delete('/{piar}', [PiarController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('academico/seguimiento')->name('academico.seguimiento.')->group(function () {
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('academico/seguimiento')->name('academico.seguimiento.')->group(function () {
         Route::get('/{tipo}', [SeguimientoAcademicoController::class, 'index'])->name('index');
         Route::post('/{tipo}', [SeguimientoAcademicoController::class, 'store'])->name('store');
         Route::delete('/registro/{seguimiento}', [SeguimientoAcademicoController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('academico/desempenos')->name('academico.desempenos.')->group(function () {
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('academico/desempenos')->name('academico.desempenos.')->group(function () {
         Route::get('/editar', [DesempenoController::class, 'editar'])->name('editar');
         Route::post('/editar', [DesempenoController::class, 'store'])->name('store');
         Route::delete('/editar/{desempeno}', [DesempenoController::class, 'destroy'])->name('destroy');
-        Route::get('/seguimiento', [DesempenoController::class, 'seguimiento'])->name('seguimiento');
+        Route::get('/seguimiento', [DesempenoController::class, 'seguimiento'])->name('seguimiento')->middleware('rol:directivo,administrativo');
     });
 
-    Route::prefix('academico/historico')->name('academico.historico.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('academico/historico')->name('academico.historico.')->group(function () {
         Route::get('/rendimiento-final', [HistoricoController::class, 'rendimientoFinal'])->name('rendimiento-final');
         Route::get('/libro-matricula', [HistoricoController::class, 'libroMatricula'])->name('libro-matricula');
         Route::get('/libro-diplomas', [HistoricoController::class, 'libroDiplomas'])->name('libro-diplomas');
     });
 
-    Route::prefix('administrativo/personal')->name('administrativo.personal.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('administrativo/personal')->name('administrativo.personal.')->group(function () {
         Route::get('/{rol}', [PersonalController::class, 'index'])->name('index');
         Route::post('/{rol}', [PersonalController::class, 'store'])->name('store');
         Route::delete('/{rol}/{usuario}', [PersonalController::class, 'destroy'])->name('destroy');
@@ -321,7 +321,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{rol}/{usuario}/seguimiento/{seguimiento}', [PersonalSeguimientoController::class, 'destroy'])->name('seguimiento.destroy');
     });
 
-    Route::prefix('administrativo')->name('administrativo.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('administrativo')->name('administrativo.')->group(function () {
         Route::get('/constancia/{tipo}', [ConstanciaController::class, 'index'])->name('constancia.index');
 
         Route::get('/certificado/por-grupo', [CertificadoEstudioController::class, 'porGrupo'])->name('certificado.por-grupo');
@@ -339,10 +339,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/permisos-modulo/{usuario}/toggle', [PermisoModuloController::class, 'toggle'])->name('permisos-modulo.toggle');
     });
 
-    Route::prefix('comportamiento')->name('comportamiento.')->group(function () {
-        Route::get('/inasistencias-docentes', [InasistenciaDocenteController::class, 'index'])->name('inasistencias-docentes.index');
-        Route::post('/inasistencias-docentes', [InasistenciaDocenteController::class, 'store'])->name('inasistencias-docentes.store');
-        Route::delete('/inasistencias-docentes/{inasistencia}', [InasistenciaDocenteController::class, 'destroy'])->name('inasistencias-docentes.destroy');
+    Route::middleware('rol:directivo,administrativo,docente')->prefix('comportamiento')->name('comportamiento.')->group(function () {
+        Route::get('/inasistencias-docentes', [InasistenciaDocenteController::class, 'index'])->name('inasistencias-docentes.index')->middleware('rol:directivo,administrativo');
+        Route::post('/inasistencias-docentes', [InasistenciaDocenteController::class, 'store'])->name('inasistencias-docentes.store')->middleware('rol:directivo,administrativo');
+        Route::delete('/inasistencias-docentes/{inasistencia}', [InasistenciaDocenteController::class, 'destroy'])->name('inasistencias-docentes.destroy')->middleware('rol:directivo,administrativo');
 
         Route::get('/inasistencias-estudiantes', [InasistenciaEstudianteController::class, 'index'])->name('inasistencias-estudiantes.index');
         Route::post('/inasistencias-estudiantes', [InasistenciaEstudianteController::class, 'store'])->name('inasistencias-estudiantes.store');
@@ -360,52 +360,52 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/remisiones', [RemisionController::class, 'index'])->name('remisiones.index');
         Route::post('/remisiones', [RemisionController::class, 'store'])->name('remisiones.store');
-        Route::put('/remisiones/{remision}/atender', [RemisionController::class, 'atender'])->name('remisiones.atender');
+        Route::put('/remisiones/{remision}/atender', [RemisionController::class, 'atender'])->name('remisiones.atender')->middleware('rol:directivo,administrativo');
         Route::delete('/remisiones/{remision}', [RemisionController::class, 'destroy'])->name('remisiones.destroy');
 
-        Route::get('/orientacion/sesiones', [OrientacionController::class, 'sesiones'])->name('orientacion.sesiones');
-        Route::post('/orientacion/sesiones', [OrientacionController::class, 'storeSesion'])->name('orientacion.sesiones.store');
-        Route::delete('/orientacion/sesiones/{sesion}', [OrientacionController::class, 'destroySesion'])->name('orientacion.sesiones.destroy');
-        Route::get('/orientacion/agenda', [OrientacionController::class, 'agenda'])->name('orientacion.agenda');
+        Route::get('/orientacion/sesiones', [OrientacionController::class, 'sesiones'])->name('orientacion.sesiones')->middleware('rol:directivo,administrativo');
+        Route::post('/orientacion/sesiones', [OrientacionController::class, 'storeSesion'])->name('orientacion.sesiones.store')->middleware('rol:directivo,administrativo');
+        Route::delete('/orientacion/sesiones/{sesion}', [OrientacionController::class, 'destroySesion'])->name('orientacion.sesiones.destroy')->middleware('rol:directivo,administrativo');
+        Route::get('/orientacion/agenda', [OrientacionController::class, 'agenda'])->name('orientacion.agenda')->middleware('rol:directivo,administrativo');
 
-        Route::get('/citaciones', [CitacionController::class, 'index'])->name('citaciones.index');
-        Route::post('/citaciones', [CitacionController::class, 'store'])->name('citaciones.store');
-        Route::put('/citaciones/{citacion}/atender', [CitacionController::class, 'atender'])->name('citaciones.atender');
-        Route::get('/citaciones/{citacion}/imprimir', [CitacionController::class, 'imprimir'])->name('citaciones.imprimir');
-        Route::delete('/citaciones/{citacion}', [CitacionController::class, 'destroy'])->name('citaciones.destroy');
+        Route::get('/citaciones', [CitacionController::class, 'index'])->name('citaciones.index')->middleware('rol:directivo,administrativo');
+        Route::post('/citaciones', [CitacionController::class, 'store'])->name('citaciones.store')->middleware('rol:directivo,administrativo');
+        Route::put('/citaciones/{citacion}/atender', [CitacionController::class, 'atender'])->name('citaciones.atender')->middleware('rol:directivo,administrativo');
+        Route::get('/citaciones/{citacion}/imprimir', [CitacionController::class, 'imprimir'])->name('citaciones.imprimir')->middleware('rol:directivo,administrativo');
+        Route::delete('/citaciones/{citacion}', [CitacionController::class, 'destroy'])->name('citaciones.destroy')->middleware('rol:directivo,administrativo');
 
-        Route::get('/ingreso-salida', [IngresoSalidaController::class, 'index'])->name('ingreso-salida.index');
-        Route::post('/ingreso-salida', [IngresoSalidaController::class, 'store'])->name('ingreso-salida.store');
-        Route::delete('/ingreso-salida/{registro}', [IngresoSalidaController::class, 'destroy'])->name('ingreso-salida.destroy');
+        Route::get('/ingreso-salida', [IngresoSalidaController::class, 'index'])->name('ingreso-salida.index')->middleware('rol:directivo,administrativo');
+        Route::post('/ingreso-salida', [IngresoSalidaController::class, 'store'])->name('ingreso-salida.store')->middleware('rol:directivo,administrativo');
+        Route::delete('/ingreso-salida/{registro}', [IngresoSalidaController::class, 'destroy'])->name('ingreso-salida.destroy')->middleware('rol:directivo,administrativo');
 
         Route::get('/permisos/{tipo}', [PermisoController::class, 'index'])->name('permisos.index');
         Route::post('/permisos/{tipo}', [PermisoController::class, 'store'])->name('permisos.store');
-        Route::put('/permisos/registro/{permiso}', [PermisoController::class, 'actualizarEstado'])->name('permisos.estado');
-        Route::delete('/permisos/registro/{permiso}', [PermisoController::class, 'destroy'])->name('permisos.destroy');
+        Route::put('/permisos/registro/{permiso}', [PermisoController::class, 'actualizarEstado'])->name('permisos.estado')->middleware('rol:directivo,administrativo');
+        Route::delete('/permisos/registro/{permiso}', [PermisoController::class, 'destroy'])->name('permisos.destroy')->middleware('rol:directivo,administrativo');
 
-        Route::get('/salidas-pedagogicas', [SalidaPedagogicaController::class, 'index'])->name('salidas-pedagogicas.index');
-        Route::post('/salidas-pedagogicas', [SalidaPedagogicaController::class, 'store'])->name('salidas-pedagogicas.store');
-        Route::put('/salidas-pedagogicas/{salida}/estado', [SalidaPedagogicaController::class, 'actualizarEstado'])->name('salidas-pedagogicas.estado');
-        Route::delete('/salidas-pedagogicas/{salida}', [SalidaPedagogicaController::class, 'destroy'])->name('salidas-pedagogicas.destroy');
+        Route::get('/salidas-pedagogicas', [SalidaPedagogicaController::class, 'index'])->name('salidas-pedagogicas.index')->middleware('rol:directivo,administrativo');
+        Route::post('/salidas-pedagogicas', [SalidaPedagogicaController::class, 'store'])->name('salidas-pedagogicas.store')->middleware('rol:directivo,administrativo');
+        Route::put('/salidas-pedagogicas/{salida}/estado', [SalidaPedagogicaController::class, 'actualizarEstado'])->name('salidas-pedagogicas.estado')->middleware('rol:directivo,administrativo');
+        Route::delete('/salidas-pedagogicas/{salida}', [SalidaPedagogicaController::class, 'destroy'])->name('salidas-pedagogicas.destroy')->middleware('rol:directivo,administrativo');
 
-        Route::get('/enfermeria', [EnfermeriaController::class, 'index'])->name('enfermeria.index');
-        Route::post('/enfermeria', [EnfermeriaController::class, 'store'])->name('enfermeria.store');
-        Route::delete('/enfermeria/{visita}', [EnfermeriaController::class, 'destroy'])->name('enfermeria.destroy');
+        Route::get('/enfermeria', [EnfermeriaController::class, 'index'])->name('enfermeria.index')->middleware('rol:directivo,administrativo');
+        Route::post('/enfermeria', [EnfermeriaController::class, 'store'])->name('enfermeria.store')->middleware('rol:directivo,administrativo');
+        Route::delete('/enfermeria/{visita}', [EnfermeriaController::class, 'destroy'])->name('enfermeria.destroy')->middleware('rol:directivo,administrativo');
 
         Route::get('/organizacion-aula', [OrganizacionAulaController::class, 'index'])->name('organizacion-aula.index');
         Route::put('/organizacion-aula/{matricula}/puesto', [OrganizacionAulaController::class, 'actualizarPuesto'])->name('organizacion-aula.puesto');
 
-        Route::get('/actas/{categoria}', [ActaController::class, 'index'])->name('actas.index');
-        Route::post('/actas/{categoria}', [ActaController::class, 'store'])->name('actas.store');
-        Route::get('/actas/registro/{acta}/imprimir', [ActaController::class, 'imprimir'])->name('actas.imprimir');
-        Route::delete('/actas/registro/{acta}', [ActaController::class, 'destroy'])->name('actas.destroy');
+        Route::get('/actas/{categoria}', [ActaController::class, 'index'])->name('actas.index')->middleware('rol:directivo,administrativo');
+        Route::post('/actas/{categoria}', [ActaController::class, 'store'])->name('actas.store')->middleware('rol:directivo,administrativo');
+        Route::get('/actas/registro/{acta}/imprimir', [ActaController::class, 'imprimir'])->name('actas.imprimir')->middleware('rol:directivo,administrativo');
+        Route::delete('/actas/registro/{acta}', [ActaController::class, 'destroy'])->name('actas.destroy')->middleware('rol:directivo,administrativo');
 
         Route::get('/diario-campo', [DiarioCampoController::class, 'index'])->name('diario-campo.index');
         Route::post('/diario-campo', [DiarioCampoController::class, 'store'])->name('diario-campo.store');
         Route::delete('/diario-campo/{entrada}', [DiarioCampoController::class, 'destroy'])->name('diario-campo.destroy');
     });
 
-    Route::prefix('sgc')->name('sgc.')->group(function () {
+    Route::middleware('rol:directivo,administrativo')->prefix('sgc')->name('sgc.')->group(function () {
         Route::get('/sugerencias', [SugerenciaController::class, 'index'])->name('sugerencias.index');
         Route::post('/sugerencias', [SugerenciaController::class, 'store'])->name('sugerencias.store');
         Route::put('/sugerencias/{sugerencia}', [SugerenciaController::class, 'actualizarEstado'])->name('sugerencias.actualizar-estado');
@@ -423,21 +423,21 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('varios')->name('varios.')->group(function () {
-        Route::get('/elecciones/{tipo}', [EleccionController::class, 'index'])->name('elecciones.index');
-        Route::post('/elecciones/{tipo}/candidatos', [EleccionController::class, 'agregarCandidato'])->name('elecciones.candidatos.store');
-        Route::put('/elecciones/candidatos/{candidato}/voto', [EleccionController::class, 'votar'])->name('elecciones.candidatos.votar');
-        Route::delete('/elecciones/candidatos/{candidato}', [EleccionController::class, 'eliminarCandidato'])->name('elecciones.candidatos.destroy');
+        Route::get('/elecciones/{tipo}', [EleccionController::class, 'index'])->name('elecciones.index')->middleware('rol:directivo,administrativo');
+        Route::post('/elecciones/{tipo}/candidatos', [EleccionController::class, 'agregarCandidato'])->name('elecciones.candidatos.store')->middleware('rol:directivo,administrativo');
+        Route::put('/elecciones/candidatos/{candidato}/voto', [EleccionController::class, 'votar'])->name('elecciones.candidatos.votar')->middleware('rol:directivo,administrativo');
+        Route::delete('/elecciones/candidatos/{candidato}', [EleccionController::class, 'eliminarCandidato'])->name('elecciones.candidatos.destroy')->middleware('rol:directivo,administrativo');
 
-        Route::get('/mensaje-principal', [MensajePrincipalController::class, 'edit'])->name('mensaje-principal.edit');
-        Route::put('/mensaje-principal', [MensajePrincipalController::class, 'update'])->name('mensaje-principal.update');
+        Route::get('/mensaje-principal', [MensajePrincipalController::class, 'edit'])->name('mensaje-principal.edit')->middleware('rol:directivo,administrativo');
+        Route::put('/mensaje-principal', [MensajePrincipalController::class, 'update'])->name('mensaje-principal.update')->middleware('rol:directivo,administrativo');
 
         Route::get('/carnet/mio', [CarnetController::class, 'mio'])->name('carnet.mio');
-        Route::get('/carnet/personal', [CarnetController::class, 'seleccionarPersonal'])->name('carnet.personal');
-        Route::get('/carnet/docentes', [CarnetController::class, 'seleccionarDocentes'])->name('carnet.docentes');
-        Route::get('/carnet/estudiantes', [CarnetController::class, 'seleccionarEstudiantes'])->name('carnet.estudiantes');
+        Route::get('/carnet/personal', [CarnetController::class, 'seleccionarPersonal'])->name('carnet.personal')->middleware('rol:directivo,administrativo');
+        Route::get('/carnet/docentes', [CarnetController::class, 'seleccionarDocentes'])->name('carnet.docentes')->middleware('rol:directivo,administrativo');
+        Route::get('/carnet/estudiantes', [CarnetController::class, 'seleccionarEstudiantes'])->name('carnet.estudiantes')->middleware('rol:directivo,administrativo,acudiente');
 
-        Route::get('/paz-salvo/personal', [PazSalvoController::class, 'seleccionarPersonal'])->name('paz-salvo.personal');
-        Route::get('/paz-salvo/estudiantes', [PazSalvoController::class, 'seleccionarEstudiantes'])->name('paz-salvo.estudiantes');
+        Route::get('/paz-salvo/personal', [PazSalvoController::class, 'seleccionarPersonal'])->name('paz-salvo.personal')->middleware('rol:directivo,administrativo');
+        Route::get('/paz-salvo/estudiantes', [PazSalvoController::class, 'seleccionarEstudiantes'])->name('paz-salvo.estudiantes')->middleware('rol:directivo,administrativo');
     });
 
     Route::middleware('modulo:financiero')->group(function () {
@@ -513,12 +513,12 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    Route::prefix('docente')->name('docente.')->group(function () {
+    Route::middleware('rol:docente')->prefix('docente')->name('docente.')->group(function () {
         Route::get('/horario', [DocenteHorarioController::class, 'index'])->name('horario');
         Route::get('/perfil', [DocentePerfilController::class, 'index'])->name('perfil');
     });
 
-    Route::prefix('estudiante')->name('estudiante.')->group(function () {
+    Route::middleware('rol:estudiante')->prefix('estudiante')->name('estudiante.')->group(function () {
         Route::get('/horario', [EstudianteAcademicoController::class, 'horario'])->name('horario');
         Route::get('/calificaciones', [EstudianteAcademicoController::class, 'calificaciones'])->name('calificaciones');
         Route::get('/desempenos', [EstudianteAcademicoController::class, 'desempenos'])->name('desempenos');
@@ -530,7 +530,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/perfil', [EstudiantePerfilController::class, 'index'])->name('perfil');
     });
 
-    Route::prefix('acudiente')->name('acudiente.')->group(function () {
+    Route::middleware('rol:acudiente')->prefix('acudiente')->name('acudiente.')->group(function () {
         Route::get('/horario', [AcudienteAcademicoController::class, 'horario'])->name('horario');
         Route::get('/calificaciones', [AcudienteAcademicoController::class, 'calificaciones'])->name('calificaciones');
         Route::get('/desempenos', [AcudienteAcademicoController::class, 'desempenos'])->name('desempenos');

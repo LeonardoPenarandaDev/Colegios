@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Area;
 use App\Models\Asignacion;
 use App\Models\Documento;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -75,9 +76,37 @@ class DocumentoController extends Controller
         'antes-webcolegios' => ['label' => 'Antes de Webcolegios', 'titulo_singular' => 'documento', 'extra' => null],
     ];
 
+    /** Categorías que un docente puede consultar (solo lectura). */
+    public const DOCENTE_LECTURA = ['pei', 'siee', 'manual-convivencia', 'planes-area', 'proyectos'];
+
+    /** Categorías donde un docente sube y elimina documentos de sus propias asignaciones. */
+    public const DOCENTE_EDICION = ['plan-aula', 'guias-talleres'];
+
+    public static function puedeSubir(User $user, string $categoria): bool
+    {
+        return $user->role !== UserRole::Docente || in_array($categoria, self::DOCENTE_EDICION, true);
+    }
+
+    public static function puedeEliminar(User $user, Documento $documento): bool
+    {
+        if ($user->role !== UserRole::Docente) {
+            return true;
+        }
+
+        $editables = array_map(fn ($slug) => self::CATEGORIAS[$slug]['label'], self::DOCENTE_EDICION);
+
+        return in_array($documento->categoria, $editables, true)
+            && $documento->asignacion?->docente_id === $user->id;
+    }
+
     public function index(Request $request, string $categoria): View
     {
         abort_unless(array_key_exists($categoria, self::CATEGORIAS), 404);
+        abort_if(
+            $request->user()->role === UserRole::Docente
+                && ! in_array($categoria, [...self::DOCENTE_LECTURA, ...self::DOCENTE_EDICION], true),
+            403
+        );
 
         $meta = self::CATEGORIAS[$categoria];
 
@@ -86,6 +115,7 @@ class DocumentoController extends Controller
             'categoriaLabel' => $meta['label'],
             'tituloSingular' => $meta['titulo_singular'],
             'extra' => $meta['extra'],
+            'puedeSubir' => self::puedeSubir($request->user(), $categoria),
             'documentos' => Documento::with(['area', 'asignacion'])
                 ->where('categoria', $meta['label'])
                 ->latest()
@@ -102,6 +132,7 @@ class DocumentoController extends Controller
     public function store(Request $request, string $categoria): RedirectResponse
     {
         abort_unless(array_key_exists($categoria, self::CATEGORIAS), 404);
+        abort_unless(self::puedeSubir($request->user(), $categoria), 403);
 
         $meta = self::CATEGORIAS[$categoria];
 
@@ -119,6 +150,13 @@ class DocumentoController extends Controller
 
         $validated = $request->validate($rules);
 
+        if ($request->user()->role === UserRole::Docente) {
+            abort_unless(
+                Asignacion::whereKey($validated['asignacion_id'] ?? null)->where('docente_id', $request->user()->id)->exists(),
+                403
+            );
+        }
+
         if (! $request->file('archivo')->isValid()) {
             return back()->withErrors(['archivo' => 'El archivo subido no es válido.'])->withInput();
         }
@@ -132,8 +170,10 @@ class DocumentoController extends Controller
         return back()->with('status', ucfirst($meta['titulo_singular']).' guardado correctamente.');
     }
 
-    public function destroy(Documento $documento): RedirectResponse
+    public function destroy(Request $request, Documento $documento): RedirectResponse
     {
+        abort_unless(self::puedeEliminar($request->user(), $documento), 403);
+
         Storage::disk('public')->delete($documento->archivo_path);
         $documento->delete();
 

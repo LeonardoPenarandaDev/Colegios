@@ -66,6 +66,9 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3">
+                                @if (! $puedeGestionar)
+                                    <span class="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">{{ $permiso->estado }}</span>
+                                @else
                                 <form method="POST" action="{{ route('comportamiento.permisos.estado', $permiso) }}" class="inline">
                                     @csrf @method('PUT')
                                     <select name="estado" onchange="this.form.submit()" class="rounded-full border-0 bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
@@ -74,12 +77,15 @@
                                         @endforeach
                                     </select>
                                 </form>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-right">
+                                @if ($puedeGestionar)
                                 <form method="POST" action="{{ route('comportamiento.permisos.destroy', $permiso) }}" onsubmit="return confirm('¿Eliminar esta solicitud?');">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="text-rose-600 hover:underline">Eliminar</button>
                                 </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

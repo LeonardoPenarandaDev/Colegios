@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Comportamiento;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Permiso;
 use Illuminate\Http\RedirectResponse;
@@ -10,20 +11,41 @@ use Illuminate\View\View;
 
 class PermisoController extends Controller
 {
-    public function index(string $tipo): View
+    public function index(Request $request, string $tipo): View
     {
         abort_unless(in_array($tipo, Permiso::TIPOS_SOLICITANTE), 404);
+        $esDocente = $this->soloPropias($request, $tipo);
 
         return view('comportamiento.permisos', [
             'tipo' => $tipo,
-            'permisos' => Permiso::where('tipo_solicitante', $tipo)->orderByDesc('fecha_inicio')->get(),
+            'permisos' => Permiso::where('tipo_solicitante', $tipo)
+                ->when($esDocente, fn ($q) => $q->where('registrado_por_id', $request->user()->id))
+                ->orderByDesc('fecha_inicio')
+                ->get(),
             'estados' => Permiso::ESTADOS,
+            'puedeGestionar' => ! $esDocente,
         ]);
+    }
+
+    /**
+     * Un docente solo radica y consulta sus propias solicitudes de permiso docente;
+     * aprobar o eliminar queda para directivos y administrativos (middleware de ruta).
+     */
+    private function soloPropias(Request $request, string $tipo): bool
+    {
+        if ($request->user()->role !== UserRole::Docente) {
+            return false;
+        }
+
+        abort_unless($tipo === 'Docente', 403);
+
+        return true;
     }
 
     public function store(Request $request, string $tipo): RedirectResponse
     {
         abort_unless(in_array($tipo, Permiso::TIPOS_SOLICITANTE), 404);
+        $this->soloPropias($request, $tipo);
 
         $validated = $request->validate([
             'nombre_solicitante' => ['required', 'string', 'max:255'],

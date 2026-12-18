@@ -6,6 +6,7 @@
     <div class="mx-auto max-w-3xl">
         <h1 class="mb-6 text-lg font-semibold text-slate-800">{{ $categoriaLabel }}</h1>
 
+        @if ($puedeSubir)
         <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <x-status-banner />
 
@@ -15,7 +16,11 @@
                 </p>
             @elseif ($extra === 'asignacion' && $asignaciones->isEmpty())
                 <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-                    Antes de subir un plan de aula, crea al menos una <a href="{{ route('academico.asignacion.asignaciones.index') }}" class="underline">asignación académica</a>.
+                    @if (auth()->user()->role === \App\Enums\UserRole::Docente)
+                        Aún no tienes asignaciones académicas. Pide a coordinación que te asigne tus materias y grupos.
+                    @else
+                        Antes de subir un plan de aula, crea al menos una <a href="{{ route('academico.asignacion.asignaciones.index') }}" class="underline">asignación académica</a>.
+                    @endif
                 </p>
             @else
                 <form method="POST" action="{{ route('academico.documentos.store', $categoriaSlug) }}" enctype="multipart/form-data" class="space-y-4">
@@ -69,6 +74,9 @@
                 </form>
             @endif
         </div>
+        @else
+            <div class="mb-4"><x-status-banner /></div>
+        @endif
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <table class="w-full text-left text-sm">
@@ -101,10 +109,12 @@
                             <td class="px-4 py-3 text-slate-500">{{ $documento->created_at->format('d/m/Y') }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ asset('storage/'.$documento->archivo_path) }}" target="_blank" class="text-indigo-600 hover:underline">Ver</a>
-                                <form method="POST" action="{{ route('academico.documentos.destroy', $documento) }}" class="ml-3 inline" onsubmit="return confirm('¿Eliminar este documento?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="text-rose-600 hover:underline">Eliminar</button>
-                                </form>
+                                @if (\App\Http\Controllers\Academico\DocumentoController::puedeEliminar(auth()->user(), $documento))
+                                    <form method="POST" action="{{ route('academico.documentos.destroy', $documento) }}" class="ml-3 inline" onsubmit="return confirm('¿Eliminar este documento?');">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="text-rose-600 hover:underline">Eliminar</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty
